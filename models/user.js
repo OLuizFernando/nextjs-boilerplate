@@ -1,21 +1,18 @@
 import postgres from "infra/postgres";
-import username from "models/username";
 import password from "models/password";
 import { ValidationError, NotFoundError } from "infra/errors";
 
 async function create(userInputValues) {
   await validateUniqueEmail(userInputValues.email);
+  await validateUniqueUsername(userInputValues.username);
 
   const hash = await hashPassword(userInputValues.password);
-
-  const emailPrefix = userInputValues.email.split("@")[0];
-  const generatedUsername = await username.generate(emailPrefix);
 
   const defaultFeatures = ["read:activation_token"];
 
   const newUser = await runInsertQuery({
     email: userInputValues.email,
-    username: generatedUsername,
+    username: userInputValues.username,
     hash,
     defaultFeatures,
   });

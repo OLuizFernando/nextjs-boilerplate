@@ -23,6 +23,7 @@ describe("Use case: Registration Flow (all successful)", () => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        username: "registrationflow",
         email: "registration.flow@example.com",
         password: "registrationflow",
       }),
@@ -34,7 +35,7 @@ describe("Use case: Registration Flow (all successful)", () => {
 
     expect(createUserResponseBody).toEqual({
       id: createUserResponseBody.id,
-      username: "registration-flow",
+      username: "registrationflow",
       features: ["read:activation_token"],
       created_at: createUserResponseBody.created_at,
       updated_at: createUserResponseBody.updated_at,
@@ -75,7 +76,7 @@ describe("Use case: Registration Flow (all successful)", () => {
 
     expect(Date.parse(activationResponseBody.used_at)).not.toBeNaN();
 
-    activatedUser = await user.findOneByUsername("registration-flow");
+    activatedUser = await user.findOneByUsername("registrationflow");
 
     expect(activatedUser.features).toEqual([
       "create:session",
@@ -86,7 +87,7 @@ describe("Use case: Registration Flow (all successful)", () => {
     ]);
   });
 
-  test("Login", async () => {
+  test("Login with email", async () => {
     const createSessionResponse = await fetch(
       `${webserver.origin}/api/sessions`,
       {
@@ -95,7 +96,7 @@ describe("Use case: Registration Flow (all successful)", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "registration.flow@example.com",
+          emailOrUsername: "registration.flow@example.com",
           password: "registrationflow",
         }),
       },
@@ -148,7 +149,7 @@ describe("Use case: Registration Flow (all successful)", () => {
 
     expect(userInformationResponseBody).toEqual({
       id: createUserResponseBody.id,
-      username: "registration-flow",
+      username: "registrationflow",
       email: "registration.flow@example.com",
       features: [
         "create:session",

@@ -23,7 +23,35 @@ describe("POST /api/sessions", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "wrongemail@example.com",
+          emailOrUsername: "wrongemail@example.com",
+          password: "correct-password",
+        }),
+      });
+
+      expect(response.status).toBe(401);
+
+      const responseBody = await response.json();
+
+      expect(responseBody).toEqual({
+        name: "UnauthorizedError",
+        message: "Invalid credentials.",
+        action: "Check if the submitted data is correct.",
+        status_code: 401,
+      });
+    });
+
+    test("With incorrect username, but correct password", async () => {
+      await orchestrator.createUser({
+        password: "correct-password",
+      });
+
+      const response = await fetch(`${webserver.origin}/api/sessions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          emailOrUsername: "wrongusername",
           password: "correct-password",
         }),
       });
@@ -51,7 +79,7 @@ describe("POST /api/sessions", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "correctemail@example.com",
+          emailOrUsername: "correctemail@example.com",
           password: "wrong-password",
         }),
       });
@@ -77,7 +105,7 @@ describe("POST /api/sessions", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "incorrectemail@example.com",
+          emailOrUsername: "incorrectemail@example.com",
           password: "wrong-password",
         }),
       });
@@ -108,7 +136,7 @@ describe("POST /api/sessions", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "allcorrect@example.com",
+          emailOrUsername: "allcorrect@example.com",
           password: "all-correct",
         }),
       });
@@ -154,6 +182,33 @@ describe("POST /api/sessions", () => {
         httpOnly: true,
         sameSite: "Lax",
       });
+    });
+
+    test("With correct username and correct password", async () => {
+      const createdUser = await orchestrator.createUser({
+        username: "correctusername",
+        email: "correctusername@example.com",
+        password: "all-correct",
+      });
+
+      await orchestrator.activateUser(createdUser);
+
+      const response = await fetch(`${webserver.origin}/api/sessions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          emailOrUsername: "correctusername",
+          password: "all-correct",
+        }),
+      });
+
+      expect(response.status).toBe(201);
+
+      const responseBody = await response.json();
+
+      expect(responseBody.user_id).toBe(createdUser.id);
     });
   });
 });

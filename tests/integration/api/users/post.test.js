@@ -19,6 +19,7 @@ describe("POST /api/users", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          username: "luizfernando",
           email: "luiz-fernando@example.com",
           password: "password",
         }),
@@ -30,7 +31,7 @@ describe("POST /api/users", () => {
 
       expect(responseBody).toEqual({
         id: responseBody.id,
-        username: "luiz-fernando",
+        username: "luizfernando",
         features: ["read:activation_token"],
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
@@ -64,6 +65,7 @@ describe("POST /api/users", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          username: "user-dup-email-1",
           email: "duplicated@example.com",
           password: "password",
         }),
@@ -77,6 +79,7 @@ describe("POST /api/users", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          username: "user-dup-email-2",
           email: "Duplicated@example.com",
           password: "password",
         }),
@@ -94,23 +97,20 @@ describe("POST /api/users", () => {
       });
     });
 
-    test("With duplicate username from email prefix", async () => {
+    test("With duplicated username", async () => {
       const response1 = await fetch(`${webserver.origin}/api/users`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "duplicated-prefix@example.com",
+          username: "duplicated-username",
+          email: "duplicated-username-1@example.com",
           password: "password",
         }),
       });
 
       expect(response1.status).toBe(201);
-
-      const response1Body = await response1.json();
-
-      expect(response1Body.username).toEqual("duplicated-prefix");
 
       const response2 = await fetch(`${webserver.origin}/api/users`, {
         method: "POST",
@@ -118,16 +118,22 @@ describe("POST /api/users", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: "duplicated-prefix@other.com",
+          username: "duplicated-username",
+          email: "duplicated-username-2@example.com",
           password: "password",
         }),
       });
 
-      expect(response2.status).toBe(201);
+      expect(response2.status).toBe(400);
 
-      const response2Body = await response2.json();
+      const responseBody = await response2.json();
 
-      expect(response2Body.username).toEqual("duplicated-prefix-1");
+      expect(responseBody).toEqual({
+        name: "ValidationError",
+        message: "The provided username is already in use by another user.",
+        action: "Choose a different username for this operation.",
+        status_code: 400,
+      });
     });
   });
 
@@ -144,6 +150,7 @@ describe("POST /api/users", () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          username: "defaultuser",
           email: "defaultuser@example.com",
           password: "password",
         }),
