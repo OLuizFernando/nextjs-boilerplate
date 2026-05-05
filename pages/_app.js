@@ -1,4 +1,5 @@
 import Head from "next/head";
+import Navbar from "components/Navbar";
 import "styles/globals.css";
 
 export default function App({ Component, pageProps }) {
@@ -13,7 +14,10 @@ export default function App({ Component, pageProps }) {
         <meta name="description" content={appDescription} />
         <link rel="icon" href="/icons/favicon.ico" />
       </Head>
-      <Component {...pageProps} />
+      <Navbar />
+      <div className="pt-13.25 flex flex-col min-h-screen">
+        <Component {...pageProps} />
+      </div>
     </>
   );
 }
