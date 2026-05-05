@@ -284,3 +284,36 @@ Environment variables are stored in `.env.development`.
 Docker services are used for local development and tests.
 
 Prefer keeping the local development environment reproducible and deterministic.
+
+## Project Rules
+
+Never modify:
+
+- .next/
+- node_modules/
+
+without asking for confirmation first.
+
+Ignore the following directories and files completely.
+Do not read, modify, delete, index, watch, or generate files inside them.
+
+Ignored paths:
+
+- .next/\*\*
+- node_modules/\*\*
+- .swc/\*\*
+
+Also ignore lockfiles unless explicitly requested:
+
+- package-lock.json
+
+After completing code changes, always run the following commands:
+
+```bash
+npm run lint:prettier:fix
+npm run lint:eslint:check
+```
+
+If ESLint reports errors, fix only the errors automatically or manually as needed.
+
+Ignore ESLint warnings unless explicitly asked to address them.
